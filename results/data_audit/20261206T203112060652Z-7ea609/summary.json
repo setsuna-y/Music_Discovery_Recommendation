@@ -1,0 +1,153 @@
+{
+  "config": {
+    "als": {
+      "alpha": 20.0,
+      "factors": 64,
+      "iterations": 30,
+      "num_threads": 1,
+      "regularization": 0.01
+    },
+    "api": {
+      "host": "127.0.0.1",
+      "max_upload_bytes": 1048576,
+      "port": 8000
+    },
+    "dataset": {
+      "max_catalog_size": 20000,
+      "min_track_listeners": 5,
+      "repository": "matthewfranglen/lastfm-1k",
+      "revision": "8613d9f34c914629843ad4ac9fa02bee93815b1a",
+      "seed_profile_size": 20
+    },
+    "evaluation": {
+      "k": 10,
+      "minimum_ndcg_retention": 0.9
+    },
+    "matching": {
+      "candidate_limit": 5,
+      "min_fuzzy_score": 65.0
+    },
+    "project": {
+      "name": "Music Discovery",
+      "random_seed": 42
+    },
+    "recommendation": {
+      "discovery_weight": 0.3,
+      "diversity_weight": 0.3,
+      "min_favorite_songs": 5,
+      "top_k": 10
+    },
+    "tuning": {
+      "als_trials": 5,
+      "weight_step": 0.1
+    }
+  },
+  "dataset_version": "8613d9f34c914629843ad4ac9fa02bee93815b1a",
+  "overlap": {
+    "train_test": 0,
+    "train_validation": 0,
+    "validation_test": 0
+  },
+  "splits": {
+    "test": {
+      "artists": 29996,
+      "duplicate_events": 0,
+      "events": 2048762,
+      "invalid_timestamps": 0,
+      "missing_by_column": {
+        "age": 1442312,
+        "artist_index": 0,
+        "artist_name": 0,
+        "country": 139319,
+        "gender": 198075,
+        "musicbrainz_artist_id": 0,
+        "musicbrainz_track_id": 0,
+        "signup_date": 0,
+        "timestamp": 0,
+        "track_index": 0,
+        "track_name": 0,
+        "user_id": 0,
+        "user_index": 0
+      },
+      "sparsity": 0.9816836877319541,
+      "tracks": 277253,
+      "user_track_pairs": 502747,
+      "users": 99
+    },
+    "train": {
+      "artists": 73435,
+      "duplicate_events": 1,
+      "events": 13365803,
+      "invalid_timestamps": 0,
+      "missing_by_column": {
+        "age": 9367492,
+        "artist_index": 0,
+        "artist_name": 0,
+        "country": 733061,
+        "gender": 1292389,
+        "musicbrainz_artist_id": 0,
+        "musicbrainz_track_id": 0,
+        "signup_date": 136447,
+        "timestamp": 0,
+        "track_index": 0,
+        "track_name": 182,
+        "user_id": 0,
+        "user_index": 0
+      },
+      "sparsity": 0.9953482230561739,
+      "tracks": 818202,
+      "user_track_pairs": 3022038,
+      "users": 794
+    },
+    "validation": {
+      "artists": 26776,
+      "duplicate_events": 0,
+      "events": 1521569,
+      "invalid_timestamps": 0,
+      "missing_by_column": {
+        "age": 1134632,
+        "artist_index": 0,
+        "artist_name": 0,
+        "country": 89742,
+        "gender": 60476,
+        "musicbrainz_artist_id": 0,
+        "musicbrainz_track_id": 0,
+        "signup_date": 0,
+        "timestamp": 0,
+        "track_index": 0,
+        "track_name": 0,
+        "user_id": 0,
+        "user_index": 0
+      },
+      "sparsity": 0.9826293691235193,
+      "tracks": 251802,
+      "user_track_pairs": 433022,
+      "users": 99
+    }
+  },
+  "totals": {
+    "artists": 83905,
+    "duplicate_events": 1,
+    "events": 16936134,
+    "invalid_timestamps": 0,
+    "missing_by_column": {
+      "age": 11944436,
+      "artist_index": 0,
+      "artist_name": 0,
+      "country": 962122,
+      "gender": 1550940,
+      "musicbrainz_artist_id": 0,
+      "musicbrainz_track_id": 0,
+      "signup_date": 136447,
+      "timestamp": 0,
+      "track_index": 0,
+      "track_name": 182,
+      "user_id": 0,
+      "user_index": 0
+    },
+    "sparsity": 0.9958457762495423,
+    "tracks": 960402,
+    "user_track_pairs": 3957807,
+    "users": 992
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "artifact_schema_version": 1,
+  "model_type": "CPU implicit ALS",
+  "training_date": "2026-12-06T20:33:27.365959+00:00",
+  "dataset_version": "8613d9f34c914629843ad4ac9fa02bee93815b1a",
+  "catalog_size": 20000,
+  "latent_factors": 64,
+  "training_matrix_shape": [
+    792,
+    20000
+  ],
+  "hyperparameters": {
+    "factors": 64,
+    "regularization": 0.01,
+    "alpha": 1,
+    "iterations": 30,
+    "num_threads": 1
+  },
+  "random_seed": 42,
+  "training_seconds": 5.1759599996730685,
+  "training_loss": 0.04698498471706342,
+  "validation_metrics": {
+    "ndcg": 0.5634690526981309,
+    "recall": 0.007191957891140798,
+    "artist_variety": 0.29081632653061223,
+    "inverse_artist_popularity": 0.003506133021989785,
+    "unique_artists": 2.9081632653061225,
+    "list_length": 10.0,
+    "ndcg_sd": 0.36445313602431684,
+    "recall_sd": 0.008629530864501543,
+    "artist_variety_sd": 0.20311326112319317,
+    "inverse_artist_popularity_sd": 0.0010947484636088865,
+    "unique_artists_sd": 2.031132611231932,
+    "list_length_sd": 0.0,
+    "model": "ALS",
+    "eligible_users": 98,
+    "total_users": 99,
+    "eligible_user_coverage": 0.98989898989899,
+    "catalog_coverage": 0.0401,
+    "min_list_length": 10,
+    "max_list_length": 10,
+    "retention": 1.0
+  },
+  "training_matrix_sha256": "f0c0d1a1014bc2ea44e9e540744804c3221186f31309090303a337c213c80cff",
+  "python_version": "3.12.0",
+  "dependency_versions": {
+    "implicit": "0.7.3",
+    "numpy": "1.26.4",
+    "scipy": "1.15.3",
+    "joblib": "1.6.0",
+    "pandas": "2.3.3",
+    "pyarrow": "23.0.1",
+    "threadpoolctl": "3.8.0"
+  },
+  "sha256": {
+    "als.joblib": "e1d6493786a17be72e8d707c9ff5eeb3aa2854f6a691fef5ddf441e1da55b705",
+    "popularity.joblib": "a66212b46ad7e2a769b339172135e48528980a7c23de8c45af1b74d008ffcb54",
+    "catalog.parquet": "ad4a2f405512e7dbab6b7f9f7d949dfe5f7b2cd641ce65ed3fd8c5ed03663222"
+  }
+}

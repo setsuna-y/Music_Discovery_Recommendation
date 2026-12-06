@@ -1,0 +1,36 @@
+{
+  "settings": {
+    "Popularity": null,
+    "ALS": [
+      0.0,
+      0.0
+    ],
+    "Discovery": [
+      0.3,
+      0.0
+    ],
+    "Diversity": [
+      0.0,
+      0.2
+    ],
+    "Combined": [
+      0.2,
+      0.1
+    ]
+  },
+  "validation_feasible": {
+    "Discovery": true,
+    "Diversity": true,
+    "Combined": true
+  },
+  "run_id": "20261206T203425384868Z-77202e",
+  "identity": {
+    "manifest_sha256": "4f56de7e0dc302672c0af8e028728c16b3a4f98553c6d9d280e056db9176c85c",
+    "validation_profiles_sha256": "653ba0904dd903a0f25b925244f9d3199444d5ac3152ea803e79739a37bd7f4f",
+    "processed_metadata_sha256": "eb288c23f77093536358e6ee0b4c205f1dba1accc74462568240e4743139eca3",
+    "seed_size": 20,
+    "k": 10,
+    "minimum_ndcg_retention": 0.9
+  },
+  "dataset_version": "8613d9f34c914629843ad4ac9fa02bee93815b1a"
+}

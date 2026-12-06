@@ -1,0 +1,56 @@
+{
+  "split": "validation",
+  "dataset_version": "8613d9f34c914629843ad4ac9fa02bee93815b1a",
+  "run_id": "20261206T203426257197Z-2b03ab",
+  "selection_run": "20261206T203425384868Z-77202e",
+  "evaluated_profiles_sha256": "653ba0904dd903a0f25b925244f9d3199444d5ac3152ea803e79739a37bd7f4f",
+  "manifest_sha256": "4f56de7e0dc302672c0af8e028728c16b3a4f98553c6d9d280e056db9176c85c",
+  "settings": {
+    "Popularity": null,
+    "ALS": [
+      0.0,
+      0.0
+    ],
+    "Discovery": [
+      0.3,
+      0.0
+    ],
+    "Diversity": [
+      0.0,
+      0.2
+    ],
+    "Combined": [
+      0.2,
+      0.1
+    ]
+  },
+  "validation_feasible": {
+    "Discovery": true,
+    "Diversity": true,
+    "Combined": true
+  },
+  "models": [
+    {
+      "ndcg": 0.3562473020170769,
+      "recall": 0.003125177884803162,
+      "artist_variety": 0.796938775510204,
+      "inverse_artist_popularity": 0.002597293378809042,
+      "unique_artists": 7.969387755102041,
+      "list_length": 10.0,
+      "ndcg_sd": 0.3029597780051915,
+      "recall_sd": 0.002620113243082234,
+      "artist_variety_sd": 0.017315041031076082,
+      "inverse_artist_popularity_sd": 2.6090220790397273e-05,
+      "unique_artists_sd": 0.17315041031076067,
+      "list_length_sd": 0.0,
+      "model": "Popularity",
+      "eligible_users": 98,
+      "total_users": 99,
+      "eligible_user_coverage": 0.98989898989899,
+      "catalog_coverage": 0.00055,
+      "min_list_length": 10,
+      "max_list_length": 10,
+      "retention": 0.6322393400510861
+    }
+  ]
+}

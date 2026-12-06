@@ -1,0 +1,26 @@
+.venv/
+venv/
+.idea/
+__pycache__/
+*.py[cod]
+.DS_Store
+.env
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+data/raw/*
+data/interim/*
+data/processed/*
+models/*.joblib
+models/*.pkl
+models/*.parquet
+runtime/logs/*
+runtime/cache/*
+runtime/uploads/*
+runtime/temp/*
+results_v2/user_study/private/
+!**/.gitkeep
+!**/README.md
+
+# Local documentation
+/docs/

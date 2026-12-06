@@ -1,0 +1,100 @@
+{
+  "split": "test",
+  "dataset_version": "8613d9f34c914629843ad4ac9fa02bee93815b1a",
+  "run_id": "20261206T203503608336Z-8fa8a7",
+  "selection_run": "20261206T203425384868Z-77202e",
+  "evaluated_profiles_sha256": "bfbf8b1e7c679623895d3507d3199091c3dde5c94a72a7f1eb6106c3d2535ae1",
+  "manifest_sha256": "4f56de7e0dc302672c0af8e028728c16b3a4f98553c6d9d280e056db9176c85c",
+  "settings": {
+    "Popularity": null,
+    "ALS": [
+      0.0,
+      0.0
+    ],
+    "Discovery": [
+      0.3,
+      0.0
+    ],
+    "Diversity": [
+      0.0,
+      0.2
+    ],
+    "Combined": [
+      0.2,
+      0.1
+    ]
+  },
+  "validation_feasible": {
+    "Discovery": true,
+    "Diversity": true,
+    "Combined": true
+  },
+  "models": [
+    {
+      "ndcg": 0.5641531655387749,
+      "recall": 0.007490806655842378,
+      "artist_variety": 0.37894736842105264,
+      "inverse_artist_popularity": 0.007493380894767483,
+      "unique_artists": 3.789473684210526,
+      "list_length": 10.0,
+      "ndcg_sd": 0.3551434617081658,
+      "recall_sd": 0.00905886256788436,
+      "artist_variety_sd": 0.25006158256075306,
+      "inverse_artist_popularity_sd": 0.005509977807541471,
+      "unique_artists_sd": 2.5006158256075315,
+      "list_length_sd": 0.0,
+      "model": "Discovery",
+      "eligible_users": 95,
+      "total_users": 99,
+      "eligible_user_coverage": 0.9595959595959596,
+      "catalog_coverage": 0.03855,
+      "min_list_length": 10,
+      "max_list_length": 10,
+      "retention": 0.9685887765748448
+    },
+    {
+      "ndcg": 0.5570549245672227,
+      "recall": 0.0075825407858064135,
+      "artist_variety": 0.7610526315789473,
+      "inverse_artist_popularity": 0.004129550389832292,
+      "unique_artists": 7.610526315789474,
+      "list_length": 10.0,
+      "ndcg_sd": 0.3266595960197321,
+      "recall_sd": 0.009210260989286748,
+      "artist_variety_sd": 0.2993946860776119,
+      "inverse_artist_popularity_sd": 0.001486221190646628,
+      "unique_artists_sd": 2.993946860776119,
+      "list_length_sd": 0.0,
+      "model": "Diversity",
+      "eligible_users": 95,
+      "total_users": 99,
+      "eligible_user_coverage": 0.9595959595959596,
+      "catalog_coverage": 0.0385,
+      "min_list_length": 10,
+      "max_list_length": 10,
+      "retention": 0.9564018795432502
+    },
+    {
+      "ndcg": 0.5672468237144909,
+      "recall": 0.007985863973270106,
+      "artist_variety": 0.6221052631578947,
+      "inverse_artist_popularity": 0.005661906348214032,
+      "unique_artists": 6.221052631578948,
+      "list_length": 10.0,
+      "ndcg_sd": 0.3409860154260985,
+      "recall_sd": 0.01016024870725463,
+      "artist_variety_sd": 0.3216245158990894,
+      "inverse_artist_popularity_sd": 0.003425976645644385,
+      "unique_artists_sd": 3.216245158990894,
+      "list_length_sd": 0.0,
+      "model": "Combined",
+      "eligible_users": 95,
+      "total_users": 99,
+      "eligible_user_coverage": 0.9595959595959596,
+      "catalog_coverage": 0.03935,
+      "min_list_length": 10,
+      "max_list_length": 10,
+      "retention": 0.9739002465276825
+    }
+  ]
+}

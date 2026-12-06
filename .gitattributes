@@ -1,0 +1,4 @@
+*.pdf binary
+*.png binary
+# Matplotlib emits line breaks and spaces inside SVG path attributes.
+*.svg -whitespace

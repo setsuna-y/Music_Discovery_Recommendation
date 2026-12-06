@@ -1,0 +1,16 @@
+"""Prepare the sparse training matrix, catalog and chronological evaluation cohorts."""
+
+from src.config import ROOT, load_config
+from src.data.preprocessor import preprocess
+
+
+def main() -> None:
+    """Build all processed files from the verified raw source splits."""
+    result = preprocess(ROOT, load_config())
+    print(
+        f"Prepared {result['catalog_size']:,} tracks and {result['training_pairs']:,} user-track pairs"
+    )
+
+
+if __name__ == "__main__":
+    main()
