@@ -14,6 +14,36 @@ from src.recommendation.ranking import ranked_indices
 from src.recommendation.reranking import rerank
 
 
+def summarize_sources(
+    details: pd.DataFrame, profiles: pd.DataFrame, split_users: dict[str, int]
+) -> list[dict]:
+    """Stratify an already scored mixed cohort using its namespaced listener IDs."""
+    sources = profiles.user_id.reset_index(drop=True).str.partition(":")[0]
+    if not set(sources).issubset(split_users):
+        raise ValueError("Profile source does not appear in the dataset manifest.")
+    data = details.assign(source=details.user_number.map(sources))
+    if data.source.isna().any():
+        raise ValueError("A scored listener is missing from the evaluation cohort.")
+    rows = []
+    for source, group in data.groupby("source"):
+        base_ndcg = group.loc[group.model == "ALS", "ndcg"].mean()
+        for model, scores in group.groupby("model", sort=False):
+            means = scores[["recall", "ndcg", "inverse_artist_popularity", "artist_variety"]].mean()
+            total = split_users[source]
+            rows.append(
+                {
+                    "source": source,
+                    "model": model,
+                    **means.to_dict(),
+                    "eligible_users": len(scores),
+                    "total_users": total,
+                    "eligible_user_coverage": eligible_user_coverage(len(scores), total),
+                    "retention": retention(means.ndcg, base_ndcg),
+                }
+            )
+    return rows
+
+
 def evaluate_models(
     bundle: Bundle,
     profiles: pd.DataFrame,

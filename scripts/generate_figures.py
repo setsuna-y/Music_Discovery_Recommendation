@@ -11,7 +11,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from src.config import ROOT
+from src.config import EXPERIMENT_ROOT as ROOT
 from src.utils.constants import METRIC_LABELS
 from src.utils.helpers import file_hash, run_id
 
@@ -145,13 +145,13 @@ def main() -> None:
     parser.add_argument("--grid", type=Path, help="Matching validation grid.csv")
     parser.add_argument("--trials", type=Path, help="Matching ALS trials.csv")
     args = parser.parse_args()
-    summary = args.summary or latest("results_v2/comparisons/*/summary.json")
+    summary = args.summary or latest("results/comparisons/*/summary.json")
     data = json.loads(summary.read_text())
     if not data.get("selection_run"):
         parser.error(
             "This comparison used defaults. Tune reranking and evaluate the frozen selection first."
         )
-    directory = ROOT / "results_v2/sensitivity_analysis" / data["selection_run"]
+    directory = ROOT / "results/sensitivity_analysis" / data["selection_run"]
     grid = args.grid or directory / "grid.csv"
     selection = json.loads((directory / "selection.json").read_text())
     identity = selection["identity"]["manifest_sha256"]
@@ -167,9 +167,7 @@ def main() -> None:
         if not models:
             parser.error("No archived ALS trials match the model used by this evaluation.")
         trials = models[-1].parent / "trials.csv"
-    stamp = run_id()
-    base = ROOT / "results/figures" / stamp
-    rerank = ROOT / "results_v2/figures" / stamp
+    folder = ROOT / "results/figures" / run_id()
     plt.rcParams.update(
         {
             "axes.spines.top": False,
@@ -179,18 +177,17 @@ def main() -> None:
             "svg.fonttype": "none",
         }
     )
-    model_figures(pd.DataFrame(data["models"]), rerank, data["split"])
-    sensitivity_figures(pd.read_csv(grid), rerank, selection["identity"]["minimum_ndcg_retention"])
-    training_figure(pd.read_csv(trials), base)
+    model_figures(pd.DataFrame(data["models"]), folder, data["split"])
+    sensitivity_figures(pd.read_csv(grid), folder, selection["identity"]["minimum_ndcg_retention"])
+    training_figure(pd.read_csv(trials), folder)
     sources = {
-        key: str(path.resolve().relative_to(ROOT))
+        key: path.resolve().relative_to(ROOT).as_posix()
         if path.resolve().is_relative_to(ROOT)
-        else str(path)
+        else path.resolve().as_posix()
         for key, path in {"summary": summary, "grid": grid, "trials": trials}.items()
     }
-    for directory in (base, rerank):
-        (directory / "sources.json").write_text(json.dumps(sources, indent=2))
-    print(f"Figures: {base} and {rerank}")
+    (folder / "sources.json").write_text(json.dumps(sources, indent=2))
+    print(f"Figures: {folder}")
 
 
 if __name__ == "__main__":

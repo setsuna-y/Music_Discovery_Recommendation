@@ -7,7 +7,7 @@
   },
   "als": {"factors": 64, "regularization": 0.01, "alpha": 20, "iterations": 30, "num_threads": 1},
   "tuning": {"als_trials": 5, "weight_step": 0.1},
-  "recommendation": {"top_k": 10, "min_favorite_songs": 5, "discovery_weight": 0.3, "diversity_weight": 0.3},
+  "recommendation": {"top_k": 10, "min_favorite_songs": 1, "discovery_weight": 0.3, "diversity_weight": 0.3},
   "evaluation": {"k": 10, "minimum_ndcg_retention": 0.9},
   "api": {"host": "127.0.0.1", "port": 8000, "max_upload_bytes": 1048576},
   "matching": {"min_fuzzy_score": 65, "candidate_limit": 5}

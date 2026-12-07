@@ -12,24 +12,36 @@ def study_page(payload: dict, minimum: int) -> None:
     if st.session_state.get("study_finished"):
         st.success("Your ratings have been saved.")
         return
-    if not ballot and st.session_state.get("ranking"):
+    if not ballot and (st.session_state.get("viewed_rankings") or st.session_state.get("ranking")):
         st.info(
-            "This session has already displayed model rankings. Use a fresh participant browser session before beginning the blinded pilot."
+            "This session has already displayed recommendations. A new volunteer can open the "
+            "app in a fresh tab, add favorites, and enter the study before generating a list."
         )
         return
     if not ballot:
         st.write(
-            "Use one session per participant. Choose your favorite songs on Music discovery before viewing any recommendations. Your ratings are recorded under an anonymous identifier."
+            "Help us learn which unfamiliar songs you enjoy. You’ll rate a shuffled selection "
+            "from two recommendation lists. Each recording appears once. You’ll see the title "
+            "and artist while its source stays hidden."
+        )
+        st.write(
+            f"On Music discovery, add at least {minimum} familiar song{'s' if minimum != 1 else ''}. "
+            "Return through Research methodology → Optional volunteer study before generating "
+            "recommendations. Your answers are saved locally under a random participant ID."
         )
         agree = st.checkbox("I have reviewed the study instructions and choose to participate.")
         if len(payload["favorite_track_ids"]) < minimum:
-            st.info(f"Select at least {minimum} catalog favorites on Music discovery.")
+            st.info(
+                f"Selected favorites: {len(payload['favorite_track_ids'])} of {minimum} required."
+            )
         elif agree and st.button("Start blinded ballot"):
             st.session_state.ballot = api("/study/start", payload=payload)
             st.rerun()
         return
     st.caption(
-        "Answer once for each recording. If you cannot judge it, ask the facilitator for the listening procedure."
+        "Answer the familiarity question before listening. Use the listening excerpt provided by "
+        "the facilitator, then rate how much you liked the song and whether you would save it. "
+        "If you cannot assess a recording, ask the facilitator for help."
     )
     with st.form("pilot"):
         answers = []

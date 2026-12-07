@@ -98,7 +98,7 @@ def test_missing_model_and_empty_results(tmp_path):
     with TestClient(create_app(tmp_path)) as client:
         assert not client.get("/health").json()["model_ready"]
         r = client.get("/catalog/statistics")
-        assert r.status_code == 503 and "scripts.run_pipeline" in r.json()["detail"]
+        assert r.status_code == 503 and "scripts.build_combined" in r.json()["detail"]
         assert client.get("/evaluation/summary").json() == {"runs": {}}
         assert client.get("/dataset/summary").json()["audit"] == {}
 
@@ -126,7 +126,7 @@ def test_blinded_pilot_shared_items_count_once(client, tmp_path):
     assert (
         client.post("/study/ratings", json={"token": token, "ratings": ratings}).status_code == 422
     )
-    report = Pilot(tmp_path / "results_v2/user_study").summarize()
+    report = Pilot(tmp_path / "runtime/cache/combined/results/user_study").summarize()
     assert len(report["participants"]) == 3
     for method in ("als", "reranked", "pooled"):
         assert report["summary"][method]["discovery_success"] == 1
@@ -156,14 +156,17 @@ def test_streamlit_interactive_flow(client, monkeypatch):
     assert not app.exception
     app.text_area[0].input("Artist 0 - Song 0\nArtist 0 - Song 2").run()
     next(b for b in app.button if b.label == "Match list").click().run()
-    next(
-        b for b in app.button if b.label == "Apply confirmations and add matched favorites"
-    ).click().run()
     assert len(app.session_state["favorites"]) == 2
     next(b for b in app.button if b.label == "Generate recommendations").click().run()
     assert len(app.session_state["ranking"][1]) == 10
     app.sidebar.radio[0].set_value("Model comparison").run()
     assert any("No evaluation" in i.value for i in app.info)
-    app.sidebar.radio[0].set_value("Volunteer pilot").run()
+    assert "Volunteer pilot" not in app.sidebar.radio[0].options
+    app.sidebar.radio[0].set_value("Research methodology").run()
+    next(b for b in app.button if b.label == "Open volunteer study").click().run()
     assert any("already displayed" in i.value for i in app.info)
+    assert not app.checkbox
+    next(b for b in app.button if b.label == "Back to music discovery").click().run()
+    assert app.sidebar.radio[0].value == "Music discovery"
+    assert len(app.session_state["favorites"]) == 2
     assert not app.exception

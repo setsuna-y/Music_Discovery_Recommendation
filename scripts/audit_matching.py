@@ -8,7 +8,8 @@ from pathlib import Path
 import duckdb
 import pandas as pd
 
-from src.config import ROOT, load_config
+from src.config import EXPERIMENT_ROOT as ROOT
+from src.config import load_experiment_config
 from src.data.cleaner import connection, sql_path
 from src.data.loader import write_json
 from src.evaluation.experiments import new_run, read_json
@@ -62,7 +63,7 @@ def exact_coverage(db: duckdb.DuckDBPyConnection, events: Path, catalog: pd.Data
 
 def main() -> None:
     """Write aggregate validation and test counts using the frozen research catalog."""
-    config = load_config()
+    config = load_experiment_config()
     models = ROOT / "models"
     selection = read_json(models / "frozen_selection.json")
     metadata_file = models / "model_metadata.json"
@@ -87,7 +88,7 @@ def main() -> None:
             split: exact_coverage(db, ROOT / f"data/interim/{split}_events.parquet", catalog)
             for split in ("validation", "test")
         }
-    folder = new_run(ROOT / "results_v2/metrics", config)
+    folder = new_run(ROOT / "results/metrics", config)
     write_json(folder / "historical_matching.json", report)
     print(folder)
 

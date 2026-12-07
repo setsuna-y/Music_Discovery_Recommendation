@@ -8,7 +8,8 @@ import sys
 from importlib.metadata import version
 from pathlib import Path
 
-from src.config import PROJECT, ROOT, Configuration, load_config
+from src.config import COMBINED_WORKSPACE, PROJECT, Configuration, load_experiment_config
+from src.config import EXPERIMENT_ROOT as ROOT
 from src.utils.helpers import file_hash, run_id
 from src.utils.logger import record
 
@@ -17,9 +18,9 @@ CATALOG = ("models/catalog.parquet",)
 TRAIN = ("data/processed/train.npz", "data/processed/metadata.json") + CATALOG
 VAL = ("data/processed/validation_profiles.parquet",)
 ARTIFACTS = ("models/*.joblib", "models/model_metadata.json") + CATALOG
-GRID = ("results_v2/sensitivity_analysis/*/grid.csv",)
+GRID = ("results/sensitivity_analysis/*/grid.csv",)
 TRIALS = ("results/tuning/*/trials.csv", "results/tuning/*/model_metadata.json")
-SUMMARIES = ("results_v2/comparisons/*/summary.json",)
+SUMMARIES = ("results/comparisons/*/summary.json",)
 
 # Include exact mutable deployment files and new run directories produced by each stage.
 STAGES = {
@@ -39,21 +40,21 @@ STAGES = {
     "tune_als": (TRAIN + VAL, ("models/als.joblib", "models/model_metadata.json") + TRIALS),
     "tune_reranking": (
         ARTIFACTS + VAL + TRIALS + TRAIN,
-        GRID + ("models/frozen_selection.json", "results_v2/sensitivity_analysis/*/selection.json"),
+        GRID + ("models/frozen_selection.json", "results/sensitivity_analysis/*/selection.json"),
     ),
     "evaluate": (
         ARTIFACTS + VAL + GRID + TRAIN + ("models/*froz*.json",),
         SUMMARIES
         + (
-            "results_v2/comparisons/*/per_user.csv",
+            "results/comparisons/*/per_user.csv",
             "results/baseline/*/summary.json",
             "results/als/*/summary.json",
-            "results_v2/reranking/*/summary.json",
+            "results/reranking/*/summary.json",
         ),
     ),
     "generate_figures": (
         SUMMARIES + GRID + TRIALS,
-        ("results/figures/*/*", "results_v2/figures/*/*"),
+        ("results/figures/*/*",),
     ),
 }
 DEFAULT = [stage for stage in STAGES if stage != "train_als"]
@@ -91,11 +92,31 @@ def main() -> None:
         "--force", action="store_true", help="Re-run even when cached outputs verify"
     )
     args = parser.parse_args()
-    config = load_config(args.config)
+    if (
+        ROOT == COMBINED_WORKSPACE
+        and "download_data" in args.stages
+        and not (ROOT / "config.json").is_file()
+    ):
+        from src.data.combined import prepare
+
+        prepare(PROJECT)
+    config = load_experiment_config(args.config)
+    if ROOT == COMBINED_WORKSPACE:
+        # Input identity comes from the verified pooled snapshot, even with a tuning override.
+        dataset = json.loads((ROOT / "config.json").read_text())["dataset"]
+        config["dataset"].update({key: dataset[key] for key in ("repository", "revision")})
     for item in args.set:
         try:
             field, value = item.split("=", 1)
             section, key = field.split(".", 1)
+            if (
+                ROOT == COMBINED_WORKSPACE
+                and section == "dataset"
+                and key in ("repository", "revision")
+            ):
+                parser.error(
+                    "The combined dataset identity is determined by its two pinned sources."
+                )
             config[section][key] = json.loads(value)
         except (ValueError, KeyError) as exc:
             parser.error(f"Invalid override {item}: {exc}")

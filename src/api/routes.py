@@ -10,13 +10,15 @@ import pandas as pd
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, UploadFile
 from fastapi.responses import RedirectResponse, Response
 
+from src.evaluation.benchmark_metadata import describe_benchmark
 from src.matching.parser import parse_list
 from src.study.pilot import Pilot
 
-from .dependencies import Service, service
+from .dependencies import CATALOG_ID, CATALOG_LABEL, Selected, Service, service
 from .schemas import (
     Ballot,
     BlindSession,
+    CatalogSources,
     MatchReport,
     ProfileRequest,
     Recommendation,
@@ -42,13 +44,32 @@ def favicon() -> Response:
 
 
 @router.get("/health")
-def health(request: Request) -> dict:
+def health(request: Request, selected: Selected) -> dict:
     """Liveness and inference readiness are available independently."""
+    meta = selected.service.bundle.metadata if selected.service else {}
     return {
         "status": "ok",
-        "model_ready": request.app.state.service is not None,
-        "detail": request.app.state.model_error,
+        "model_revision": selected.manifest_hash or meta.get("dataset_version"),
+        "catalog_id": CATALOG_ID,
+        "model_ready": selected.service is not None,
+        "detail": selected.detail,
         "settings": request.app.state.config["recommendation"],
+    }
+
+
+@router.get("/catalog/sources", response_model=CatalogSources)
+def catalog_sources(selected: Selected) -> dict:
+    """Describe the single training catalog used by every inference endpoint."""
+    return {
+        "sources": [
+            {
+                "id": CATALOG_ID,
+                "label": CATALOG_LABEL,
+                "ready": selected.service is not None,
+                "tracks": len(selected.service.matcher.rows) if selected.service else 0,
+                "detail": selected.detail,
+            }
+        ]
     }
 
 
@@ -148,22 +169,28 @@ def _read_json(path: Path) -> dict:
 
 
 @router.get("/evaluation/summary")
-def evaluation(request: Request) -> dict:
+def evaluation(selected: Selected) -> dict:
     """Most recent completed evaluation of each split, preserving run identity."""
     latest = {}
-    paths = (request.app.state.root / "results_v2" / "comparisons").glob("*/summary.json")
+    if selected.service is None:
+        return {"runs": latest}
+    paths = (selected.root / "results" / "comparisons").glob("*/summary.json")
     for path in sorted(paths, reverse=True):
         result = _read_json(path)
+        if selected.manifest_hash and result.get("manifest_sha256") != selected.manifest_hash:
+            continue
         split = result["split"]
         if split not in latest:
-            latest[split] = dict(**result, source_run=path.parent.name)
+            latest[split] = describe_benchmark(
+                result, path.parent, selected.service.bundle.metadata, selected.manifest_hash
+            )
     return {"runs": latest}
 
 
 @router.get("/dataset/summary")
-def dataset(request: Request) -> dict:
+def dataset(selected: Selected) -> dict:
     """Read the latest local audit and bounded display summaries of its histograms."""
-    root = request.app.state.root
+    root = selected.root
     directories = sorted((root / "results/data_audit").glob("*/summary.json"), reverse=True)
     audit = {}
     distributions = {}
@@ -181,23 +208,43 @@ def dataset(request: Request) -> dict:
                 distributions[name] = (
                     counts.groupby("lower_bound").frequency.sum().reset_index().to_dict("records")
                 )
+    manifest_path = root / "data/raw/manifest.json"
+    manifest = _read_json(manifest_path) if manifest_path.is_file() else {}
+    source_counts = [
+        {
+            "split": split,
+            "source": source,
+            "events": events,
+            "users": manifest.get("raw_users_by_source", {}).get(source, {}).get(split),
+        }
+        for split, file in manifest.get("files", {}).items()
+        for source, events in file.get("source_rows", {}).items()
+    ]
     metadata = root / "data/processed/metadata.json"
+    processed = _read_json(metadata) if metadata.is_file() else {}
+    coverage_path = metadata.with_name("source_coverage.json")
+    source_coverage = _read_json(coverage_path) if coverage_path.is_file() else {}
+    if source_coverage.get("dataset_version") != processed.get("dataset_version"):
+        source_coverage = {}
     return {
         "audit": audit,
+        "source_counts": source_counts,
         "distributions": distributions,
-        "processed": _read_json(metadata) if metadata.is_file() else {},
+        "processed": processed,
+        "source_coverage": source_coverage,
         "source_run": directories[0].parent.name if directories else None,
     }
 
 
 @router.post("/study/start", response_model=BlindSession)
-def start_study(body: RecommendationRequest, ready: Ready, request: Request) -> dict:
+def start_study(body: RecommendationRequest, ready: Ready, selected: Selected) -> dict:
     """Create a shuffled deduplicated ballot and retain provenance locally."""
     original = ready.recommend(
         body.model_copy(update={"discovery_weight": 0, "diversity_weight": 0})
     )
     reranked = ready.recommend(body)
     design = {
+        "catalog_id": CATALOG_ID,
         "dataset_version": ready.bundle.metadata.get("dataset_version"),
         "training_date": ready.bundle.metadata.get("training_date"),
         "discovery_weight": ready.weight(body, "discovery_weight"),
@@ -205,17 +252,15 @@ def start_study(body: RecommendationRequest, ready: Ready, request: Request) -> 
         "top_k": body.top_k or ready.settings["top_k"],
     }
     try:
-        return Pilot(request.app.state.root / "results_v2/user_study").start(
-            original, reranked, design
-        )
+        return Pilot(selected.root / "results/user_study").start(original, reranked, design)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
 
 
 @router.post("/study/ratings")
-def submit_study(body: Ballot, request: Request) -> dict:
+def submit_study(body: Ballot, selected: Selected) -> dict:
     """Save a completed anonymous ballot and permit identical retries."""
-    pilot = Pilot(request.app.state.root / "results_v2/user_study")
+    pilot = Pilot(selected.root / "results/user_study")
     try:
         pilot.submit(body.token, [r.model_dump() for r in body.ratings])
     except KeyError as exc:

@@ -52,6 +52,27 @@ def test_test_split_is_unused_until_after_freeze(tmp_path, monkeypatch):
     assert summary["selection_run"] and len(summary["models"]) == 5
     assert summary["evaluated_profiles_sha256"] == sha256(data / "test_profiles.parquet")
     assert all(row["eligible_users"] == 2 and row["list_length"] == 10 for row in summary["models"])
+    on_disk = tmp_path / "results/comparisons" / summary["run_id"] / "summary.json"
+    saved = json.loads(on_disk.read_text())
+    assert saved["ranking_protocol"] == {
+        "seed_profile_size": 2,
+        "top_k": 10,
+        "candidate_scope": "full_training_catalog_excluding_seeds",
+        "blocked_artists": False,
+        "negative_sampling": False,
+        "candidate_pool_size": 18,
+        "score_normalization": "per_listener_eligible_minmax",
+        "reranking_policy": "greedy_artist_repeat_v1",
+    }
+    model = json.loads((directory / "model_metadata.json").read_text())
+    configuration = saved["experimental_configuration"]
+    for key in ("factors", "regularization", "iterations", "alpha"):
+        assert configuration[key] == model["hyperparameters"][key]
+    assert configuration["random_seed"] == model["random_seed"]
+    assert configuration["evaluated_listeners"] == 2 and configuration["split"] == "test"
+    assert configuration["minimum_ndcg_retention"] == cfg["evaluation"]["minimum_ndcg_retention"]
+    for key in ("candidate_pool_size", "seed_profile_size", "top_k", "score_normalization", "reranking_policy"):
+        assert configuration[key] == saved["ranking_protocol"][key]
 
     saved_model_hash = sha256(directory / "als.joblib")
     metadata["dataset_version"] = "different"

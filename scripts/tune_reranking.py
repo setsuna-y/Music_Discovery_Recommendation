@@ -4,7 +4,8 @@ import itertools
 
 import pandas as pd
 
-from src.config import ROOT, load_config
+from src.config import EXPERIMENT_ROOT as ROOT
+from src.config import load_experiment_config
 from src.evaluation.evaluator import evaluate_models
 from src.evaluation.experiments import (
     cohort,
@@ -18,7 +19,7 @@ from src.models.persistence import load_bundle, write_json
 
 def main() -> None:
     """Evaluate the validation grid once per user, then record a frozen manifest."""
-    cfg = load_config()
+    cfg = load_experiment_config()
     bundle = load_bundle(ROOT / "models")
     if not bundle.metadata["validation_metrics"]:
         raise ValueError("Finish validation of ALS before selecting reranking settings.")
@@ -41,7 +42,7 @@ def main() -> None:
         ]
     )
     grid, selection = select_reranking(grid, cfg["evaluation"]["minimum_ndcg_retention"])
-    run = new_run(ROOT / "results_v2/sensitivity_analysis", cfg)
+    run = new_run(ROOT / "results/sensitivity_analysis", cfg)
     grid.to_csv(run / "grid.csv", index=False)
     selection.update(
         {

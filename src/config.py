@@ -9,6 +9,8 @@ from pydantic import BaseModel, ConfigDict, Field, PositiveFloat, PositiveInt
 
 PROJECT = Path(__file__).resolve().parents[1]
 ROOT = Path(os.environ.get("MUSIC_ROOT", PROJECT)).expanduser().resolve()
+COMBINED_WORKSPACE = PROJECT / "runtime/cache/combined"
+EXPERIMENT_ROOT = ROOT if os.environ.get("MUSIC_ROOT") else COMBINED_WORKSPACE
 Unit = Annotated[float, Field(ge=0, le=1)]
 
 
@@ -88,3 +90,13 @@ def load_config(path: Path | None = None) -> dict[str, Any]:
         return Configuration.model_validate(json.loads(source.read_text())).model_dump()
     except (OSError, ValueError) as exc:
         raise ValueError(f"Invalid configuration at {source}: {exc}") from exc
+
+
+def load_experiment_config(path: Path | None = None) -> dict[str, Any]:
+    """Load the active research configuration, defaulting to the pooled experiment."""
+    source = path or Path(os.environ.get("MUSIC_CONFIG", EXPERIMENT_ROOT / "config.json"))
+    if source == COMBINED_WORKSPACE / "config.json" and not source.is_file():
+        raise FileNotFoundError(
+            "Prepare both listening datasets with python -m scripts.prepare_combined."
+        )
+    return load_config(source)

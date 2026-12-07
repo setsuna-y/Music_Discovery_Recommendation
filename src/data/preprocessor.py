@@ -10,6 +10,8 @@ from scipy import sparse
 
 from src.data.catalog import build_catalog
 from src.data.cleaner import clean, connection
+from src.data.combined import REPOSITORY as COMBINED_REPOSITORY
+from src.data.combined import source_coverage
 from src.data.loader import verified_sources, write_json
 from src.data.split import make_profiles, verify_disjoint
 
@@ -61,6 +63,9 @@ def preprocess(root: Path, config: dict) -> dict:
             )
             for split in ("validation", "test")
         }
+        if manifest.get("repository") == COMBINED_REPOSITORY:
+            report = source_coverage(db, manifest, cleaned, staging / "catalog.parquet", staging)
+            write_json(staging / "source_coverage.json", report)
         meta = {
             "dataset_version": manifest["dataset_version"],
             "split_users": users,

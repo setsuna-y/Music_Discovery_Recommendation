@@ -1,6 +1,6 @@
 """Train and persist the training-listener popularity baseline."""
 
-from src.config import ROOT
+from src.config import EXPERIMENT_ROOT as ROOT
 from src.models.persistence import save_popularity
 
 

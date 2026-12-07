@@ -1,6 +1,7 @@
 """Catalog-only lookup with explicit confirmation of ambiguous and fuzzy matches."""
 
 from collections import Counter
+from itertools import islice
 
 import pandas as pd
 from rapidfuzz import fuzz, process
@@ -23,6 +24,9 @@ class CatalogMatcher:
         }
         self.keys = list(self.index)
         self.labels = ["\n".join(key) for key in self.keys]
+        self.labels_by_title: dict[str, dict[int, str]] = {}
+        for i, (_, title) in enumerate(self.keys):
+            self.labels_by_title.setdefault(title, {})[i] = self.labels[i]
         self.min_score = min_score
         self.limit = limit
 
@@ -41,6 +45,34 @@ class CatalogMatcher:
                     return result
         return result
 
+    def _suggest(self, key: tuple[str, str]) -> list[tuple[str, float]]:
+        """Offer fuzzy pairs and full-title matches for review, including artist aliases."""
+        query = "\n".join(key)
+
+        def recordings(ranked: list) -> dict[str, float]:
+            items = (
+                (track, round(score, 2))
+                for _, score, i in ranked
+                for track in self.index[self.keys[i]]
+            )
+            return dict(islice(items, self.limit))
+
+        fuzzy = recordings(
+            process.extract(
+                query, self.labels, scorer=fuzz.ratio, score_cutoff=self.min_score, limit=self.limit
+            )
+        )
+        same_title = self.labels_by_title.get(key[1])
+        if same_title:
+            # The full artist/title similarity can be low when the credit uses another script.
+            titles = recordings(
+                process.extract(query, same_title, scorer=fuzz.ratio, limit=self.limit)
+            )
+            if len(fuzzy) == self.limit and titles and fuzzy.keys().isdisjoint(titles):
+                fuzzy.popitem()  # Reserve one review slot for the closest full-title candidate.
+            fuzzy.update(titles)
+        return list(islice(fuzzy.items(), self.limit))
+
     def match(self, parsed: ParsedList, confirmations: dict[int, str]) -> dict:
         """Exact matches require unique IDs. All other acceptances require user input."""
         if set(confirmations) - {s.line for s in parsed.songs}:
@@ -55,18 +87,7 @@ class CatalogMatcher:
             if exact:
                 candidates = [(track, 100.0) for track in exact[: self.limit]]
             else:
-                ranked = process.extract(
-                    "\n".join(key),
-                    self.labels,
-                    scorer=fuzz.ratio,
-                    score_cutoff=self.min_score,
-                    limit=self.limit,
-                )
-                candidates = [
-                    (track, round(score, 2))
-                    for _, score, i in ranked
-                    for track in self.index[self.keys[i]]
-                ][: self.limit]
+                candidates = self._suggest(key)
             selected = confirmations.get(song.line)
             if len(exact) == 1 and (not selected or selected == exact[0]):
                 status, selected = "exact", exact[0]

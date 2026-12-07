@@ -2,7 +2,8 @@
 
 from scipy.sparse import load_npz
 
-from src.config import ROOT, load_config
+from src.config import EXPERIMENT_ROOT as ROOT
+from src.config import load_experiment_config
 from src.evaluation.evaluator import evaluate_models
 from src.evaluation.experiments import cohort, new_run, read_json
 from src.models.als import fit_als
@@ -16,7 +17,7 @@ def train(tune: bool = False) -> None:
 
     from src.evaluation.experiments import als_candidates
 
-    config = load_config()
+    config = load_experiment_config()
     data = ROOT / "data/processed"
     directory = ROOT / "models"
     matrix_path = data / "train.npz"

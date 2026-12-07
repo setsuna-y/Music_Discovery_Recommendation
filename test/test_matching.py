@@ -53,3 +53,29 @@ def test_csv_unicode_versions_and_quoting(matcher):
     assert matcher.match(parse_list("", "txt"), {})["summary"]["match_rate"] is None
     with pytest.raises(ValueError):
         parse_list("title,title", "csv")
+
+
+def test_different_artist_script_offers_full_title_for_confirmation():
+    rows = [
+        (0, "similar-1", "a", "Long Artist Name", "Nightfall II"),
+        (1, "similar-2", "a", "Long Artist Name", "Nightfalls"),
+        (2, "alias", "b", "夕顔", "Nightfall"),
+        (3, "live", "b", "夕顔", "Nightfall (Live)"),
+    ]
+    catalog = pd.DataFrame(
+        rows, columns=["track_index", "track_id", "artist_id", "artist_name", "track_title"]
+    )
+    matcher = CatalogMatcher(catalog, limit=2)
+    song = parse_list("Long Artist Name - Nightfall", "txt")
+    report = matcher.match(song, {})
+    row = report["matches"][0]
+    assert report["summary"]["match_rate"] == 0
+    assert row["selected"] is None and row["status"] == "uncertain"
+    assert [r["track_id"] for r in row["candidates"]] == ["similar-2", "alias"]
+    assert matcher.match(song, {1: "alias"})["summary"]["confirmed_fuzzy"] == 1
+
+    # Even when the title alone is unique, keep the complete recording version and ask.
+    matcher = CatalogMatcher(catalog, min_score=100)
+    live = matcher.match(parse_list("Long Artist Name - Nightfall (Live)", "txt"), {})
+    assert [r["track_id"] for r in live["matches"][0]["candidates"]] == ["live"]
+    assert live["matches"][0]["selected"] is None

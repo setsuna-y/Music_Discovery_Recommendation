@@ -18,9 +18,10 @@ runtime/logs/*
 runtime/cache/*
 runtime/uploads/*
 runtime/temp/*
-results_v2/user_study/private/
 !**/.gitkeep
 !**/README.md
+**/user_study/private/
 
 # Local documentation
 /docs/
+/*_Music_Discovery_Proposal_*.pdf

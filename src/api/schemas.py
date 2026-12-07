@@ -39,6 +39,20 @@ class Track(BaseModel):
     artist_name: str
 
 
+class CatalogSource(BaseModel):
+    """A configured inference catalog and the state of its local model."""
+
+    id: Literal["combined"]
+    label: str
+    ready: bool
+    tracks: int
+    detail: str | None
+
+
+class CatalogSources(BaseModel):
+    sources: list[CatalogSource]
+
+
 class Candidate(Track):
     score: float
 
